@@ -76,9 +76,12 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .comment { padding: .9rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .card .comment-body { margin-top: .3rem; color: var(--ink); white-space: pre-wrap; }
 .comment blockquote { margin: .45rem 0; padding-left: .65rem; border-left: 2px solid #d0a342; color: var(--muted); font-family: Georgia, serif; }
-.comment-jump, .clear-quote { font-size: .82rem; }
-.clear-quote { background: #f2e3e4; color: var(--accent); padding: .35rem .65rem; }
-.clear-quote:hover { background: #efced2; }
+.comment-jump, .clear-quote, .resolve-comment button { font-size: .82rem; }
+.clear-quote, .resolve-comment button { background: #f2e3e4; color: var(--accent); padding: .35rem .65rem; }
+.clear-quote:hover, .resolve-comment button:hover { background: #efced2; }
+.resolve-comment { margin-top: .55rem; }
+.comment-archive { margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.comment-archive summary { cursor: pointer; font-weight: 650; }
 #new-comment { border-top: 1px solid var(--line); padding-top: 1rem; gap: .65rem; }
 #new-comment h3 { margin: 0; font-family: Georgia, serif; }
 #selected-quote { overflow-wrap: anywhere; }

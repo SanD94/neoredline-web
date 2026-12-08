@@ -15,7 +15,7 @@ def read_json(path, default):
 
 
 def read_state(project):
-    return read_json(project / STATE, {"notes": []})
+    return {"notes": [], "archive": [], **read_json(project / STATE, {})}
 
 
 def write_state(project, state):
@@ -41,7 +41,8 @@ def project_comments(project, state):
             word_id = comment.get("id")
             key = f"{source.relative_to(project)}:{word_id if word_id is not None else index}"
             comments.append({**comment, "key": key, "source": label})
-    return comments + state["notes"]
+    archived = {note["key"] for note in state["archive"]}
+    return [note for note in comments + state["notes"] if note["key"] not in archived]
 
 
 def add_note(project, body, chapter, quote, before, after):
@@ -52,3 +53,16 @@ def add_note(project, body, chapter, quote, before, after):
         "comment": body, "chapter": chapter, "text": quote, "before": before, "after": after,
     })
     write_state(project, state)
+
+
+def resolve_comment(project, key):
+    state = read_state(project)
+    if any(note["key"] == key for note in state["archive"]):
+        return True
+    note = next((note for note in project_comments(project, state) if note["key"] == key), None)
+    if note is None:
+        return False
+    state["notes"] = [note for note in state["notes"] if note["key"] != key]
+    state["archive"].insert(0, {**note, "resolved_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    write_state(project, state)
+    return True

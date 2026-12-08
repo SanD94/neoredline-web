@@ -2,6 +2,10 @@
 
 Import Word manuscripts, read and edit chapters, download rebuilt documents, import collaborator reviews, and record journal submissions in a browser. The app runs the `neoredline` command and shares its per-user project registry. Open a manuscript to read its formatted chapters, then choose **Edit chapter** to add, change, or remove Markdown text. Saving updates the chapter files used by the next Word export. Commit your changes in the manuscript’s Git repository as you would with the CLI.
 
+Hover over a highlighted passage to read its comments, or open the comments list to see all active comments from the original Word document, collaborator reviews, and the author. If the app cannot match a Word quote to one passage, it keeps the comment in the list without a highlight. To leave yourself a reminder, select text in a chapter or leave the selection blank, then choose **Add comment**. The app posts as **The author**. Choose **Resolve** to remove a comment from the manuscript view and move it into the **Resolved archive**.
+
+The app stores author reminders and the archive in `.neoredline-web-comments.json` alongside the manuscript. It leaves the imported comment files untouched and does not embed browser comments in Word exports.
+
 ## Run from any directory
 
 Install Git, Pandoc, and `uv`. Configure your Git author identity before importing a manuscript. From this checkout, install both commands on your user PATH:
