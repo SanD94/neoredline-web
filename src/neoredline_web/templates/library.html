@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name if project else 'Manuscript library' }} · Neoredline{% endblock %}
+{% block body %}
+<div class="frame workspace">
+  <aside>
+    <nav aria-label="Manuscript library">
+      <h2 class="eyebrow">Library <span>{{ projects|length }}</span></h2>
+      <ul>
+        {% for item in projects %}
+        <li><a href="{{ url_for('library', project=item) }}"{% if item == project %} aria-current="page"{% endif %}>{{ item.name }}<small>{{ item.parent }}</small></a></li>
+        {% else %}
+        <li class="muted empty">No manuscripts yet.</li>
+        {% endfor %}
+      </ul>
+      <a class="new" href="{{ url_for('library') }}"{% if not project %} aria-current="page"{% endif %}>+ Import manuscript</a>
+    </nav>
+  </aside>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% if project %}
+    <p class="eyebrow">Manuscript</p>
+    <h1>{{ project.name }}</h1>
+    <p class="location">{{ project }}</p>
+    <p class="lede">Edit the Markdown files in the project’s <code>chapters/</code> folder.</p>
+    {% else %}
+    <p class="eyebrow">Your workspace</p>
+    <h1>Manuscript library</h1>
+    <p class="lede">Turn a Word manuscript into Markdown chapters in a local Git project.</p>
+    <section class="card">
+      <h2>Import a manuscript</h2>
+      <form action="{{ url_for('import_project') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="token" value="{{ token }}">
+        <label>Project name<input name="name" required placeholder="e.g. Field notes"></label>
+        <label>Word manuscript<input type="file" name="document" accept=".docx" required></label>
+        <button>Import Word document</button>
+      </form>
+    </section>
+    <p class="location">New projects are saved in {{ projects_dir }}</p>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

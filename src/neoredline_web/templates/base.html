@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Neoredline{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame">
+      <a class="brand" href="{{ url_for('library') }}"><span aria-hidden="true"></span>Neoredline</a>
+      <span class="caption">Manuscript workspace</span>
+    </div>
+  </header>
+  {% block body %}{% endblock %}
+</body>
+</html>
