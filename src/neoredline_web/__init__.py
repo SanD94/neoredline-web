@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
 from waitress import serve
 
+from .comments import add_note, project_comments, read_state
 from .manuscript import chapters, render_chapter, revision
 
 
@@ -96,7 +97,20 @@ def create_app(projects_dir):
         rendered = [render_chapter(project, path, i) for i, path in enumerate(paths, 1)]
         return render_template("library.html", projects=registered, project=project, projects_dir=projects_dir,
                                chapters=zip(paths, rendered),
+                               comments=project_comments(project, read_state(project)) if project else [],
                                has_export=project is not None and word_export(project).is_file())
+
+    @app.post("/projects/comments")
+    def create_comment():
+        project = selected_project(projects()) or abort(404)
+        body = request.form.get("comment", "").strip()
+        quote = request.form.get("quote", "").strip()
+        chapter = request.form.get("chapter", "") if quote else ""
+        if not body or (quote and not any(path.name == chapter for path in chapters(project))):
+            abort(400, description="Enter a comment and select text from a current chapter, or leave the quote blank.")
+        add_note(project, body, chapter, quote, request.form.get("before", "")[-40:], request.form.get("after", "")[:40])
+        flash("Comment added.")
+        return redirect(url_for("library", project=project, _anchor="comments"), 303)
 
     @app.post("/projects/chapters/<name>")
     def save_chapter(name):

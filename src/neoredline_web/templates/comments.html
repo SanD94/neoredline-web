@@ -1,0 +1,32 @@
+<section class="card" id="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">Comments <span class="count">{{ comments|length }}</span></h2>
+  <p>Hover over highlighted text to read its comments, or browse the list below.</p>
+  <ol class="comment-list">
+    {% for note in comments %}
+    <li class="comment" data-chapter="{{ note.chapter or '' }}" data-before="{{ note.before or '' }}" data-after="{{ note.after or '' }}">
+      <header><strong>{{ note.author or 'Unknown author' }}</strong>{% if note.source %}<small>{{ note.source }}</small>{% endif %}</header>
+      <p class="comment-body">{{ note.comment }}</p>
+      {% if note.text %}
+      <blockquote>{{ note.text }}</blockquote>
+      <a class="comment-jump" hidden>Show in manuscript</a>
+      <small class="comment-unplaced" hidden>Passage not found or ambiguous.</small>
+      {% endif %}
+    </li>
+    {% else %}
+    <li class="muted">No comments yet.</li>
+    {% endfor %}
+  </ol>
+  <form id="new-comment" action="{{ url_for('create_comment', project=project) }}" method="post">
+    <h3>Add a comment</h3>
+    <input type="hidden" name="token" value="{{ token }}">
+    <input type="hidden" name="chapter">
+    <input type="hidden" name="quote">
+    <input type="hidden" name="before">
+    <input type="hidden" name="after">
+    <p class="muted">Posting as <strong>The author</strong>. Select text in a chapter to attach the comment to it.</p>
+    <p id="selected-quote" aria-live="polite">No text selected. This will be a general comment.</p>
+    <button type="button" class="clear-quote" hidden>Clear selected text</button>
+    <label>Comment<textarea name="comment" rows="3" required></textarea></label>
+    <button>Add comment</button>
+  </form>
+</section>
