@@ -24,6 +24,36 @@
     <h1>{{ project.name }}</h1>
     <p class="location">{{ project }}</p>
     <p class="lede">Edit the Markdown files in the project’s <code>chapters/</code> folder.</p>
+    <section class="card">
+      <h2>Export to Word</h2>
+      <p>Rebuild the Word manuscript from the current Markdown chapters.</p>
+      <form action="{{ url_for('project_action', action='update', project=project) }}" method="post" class="export">
+        <input type="hidden" name="token" value="{{ token }}">
+        <button>Build Word document</button>
+        {% if has_export %}<a href="{{ url_for('download_export', project=project) }}">Download latest export</a>{% endif %}
+      </form>
+    </section>
+    <section class="card">
+      <h2>Import a review</h2>
+      <p>Save a collaborator’s comments, direct edits, and tracked suggestions separately in <code>reviews/</code>.</p>
+      <form action="{{ url_for('project_action', action='review', project=project) }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="token" value="{{ token }}">
+        <label>Collaborator<input name="collaborator" required></label>
+        <label>Returned Word document<input type="file" name="document" accept=".docx" required></label>
+        <label>Original sent copy (optional)<input type="file" name="base" accept=".docx" aria-describedby="review-base"></label>
+        <small id="review-base">Leave blank only if you sent the original <code>format.docx</code>.</small>
+        <button>Import review</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Record a submission</h2>
+      <p>Log the journal and current Git commit after sending the manuscript yourself. Commit any project changes first.</p>
+      <form action="{{ url_for('project_action', action='submit', project=project) }}" method="post">
+        <input type="hidden" name="token" value="{{ token }}">
+        <label>Journal name<input name="journal" required></label>
+        <button>Record submission</button>
+      </form>
+    </section>
     {% else %}
     <p class="eyebrow">Your workspace</p>
     <h1>Manuscript library</h1>

@@ -37,8 +37,11 @@ h1 { margin: 0; font-size: clamp(2.35rem, 5vw, 4rem); letter-spacing: -.04em; }
 h2 { margin: 0 0 .65rem; font-size: 1.55rem; }
 .lede { color: var(--muted); font-size: 1.1rem; margin: .8rem 0 1.65rem; }
 .card { padding: clamp(1.15rem, 4vw, 1.8rem); margin: 1rem 0; background: #fffdfa; border: 1px solid var(--line); border-radius: .4rem; }
+.card p { margin: 0; color: var(--muted); }
 form { display: grid; gap: 1rem; justify-items: start; }
 .card > form:first-of-type { margin-top: 1.2rem; }
+.export { display: flex; flex-wrap: wrap; align-items: center; }
+form > small { margin-top: -.65rem; }
 label { width: 100%; font-weight: 600; font-size: .9rem; }
 input:not([type=hidden]) { display: block; width: 100%; margin-top: .35rem; padding: .6rem; border: 1px solid #bdb1ac; border-radius: .25rem; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
 button { background: var(--accent); color: white; border: 0; border-radius: .25rem; padding: .65rem .95rem; font: inherit; font-weight: 600; cursor: pointer; }

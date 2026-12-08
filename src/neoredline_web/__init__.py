@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
 from waitress import serve
 
 
@@ -27,6 +27,17 @@ def neoredline(*args, cwd=None):
 
 def projects():
     return [Path(line) for line in neoredline("list").split("\n") if line]
+
+
+def selected_project(registered):
+    selected = request.args.get("project")
+    if selected is None:
+        return None
+    return next((path for path in registered if str(path) == selected), None) or abort(404)
+
+
+def word_export(project):
+    return project / "build" / f"{project.name}.docx"
 
 
 def upload(field, destination, *, optional=False):
@@ -70,11 +81,9 @@ def create_app(projects_dir):
     @app.get("/")
     def library():
         registered = projects()
-        selected = request.args.get("project")
-        project = next((path for path in registered if str(path) == selected), None)
-        if selected is not None and project is None:
-            abort(404)
-        return render_template("library.html", projects=registered, project=project, projects_dir=projects_dir)
+        project = selected_project(registered)
+        return render_template("library.html", projects=registered, project=project, projects_dir=projects_dir,
+                               has_export=project is not None and word_export(project).is_file())
 
     @app.post("/projects")
     def import_project():
@@ -89,6 +98,38 @@ def create_app(projects_dir):
             return redirect(url_for("library"), 303)
         flash(f"Imported {name}.")
         return redirect(url_for("library", project=project), 303)
+
+    @app.post("/projects/<any(update,review,submit):action>")
+    def project_action(action):
+        project = selected_project(projects()) or abort(404)
+        try:
+            if action == "update":
+                neoredline("update", cwd=project)
+                message = "The Word export is ready to download."
+            elif action == "review":
+                collaborator = request.form.get("collaborator", "").strip()
+                with TemporaryDirectory() as directory:
+                    returned = upload("document", Path(directory) / "returned.docx")
+                    base = upload("base", Path(directory) / "sent.docx", optional=True)
+                    options = ("--base", base) if base else ()
+                    output = neoredline("review", *options, "--", collaborator, returned, cwd=project)
+                path, _, summary = output.partition("\n")
+                message = f"Review saved in {Path(path).relative_to(project)}.\n{summary}"
+            else:
+                message = neoredline("submit", "--", request.form.get("journal", ""), cwd=project)
+        except (CommandError, OSError) as error:
+            flash(str(error)[:500], "error")
+        else:
+            flash(message[:500])
+        return redirect(url_for("library", project=project), 303)
+
+    @app.get("/projects/export")
+    def download_export():
+        project = selected_project(projects()) or abort(404)
+        path = word_export(project)
+        if not path.is_file():
+            abort(404)
+        return send_file(path, as_attachment=True)
 
     return app
 
