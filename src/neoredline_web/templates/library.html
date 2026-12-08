@@ -23,7 +23,10 @@
     <p class="eyebrow">Manuscript</p>
     <h1>{{ project.name }}</h1>
     <p class="location">{{ project }}</p>
-    <p class="lede">Edit the Markdown files in the project’s <code>chapters/</code> folder.</p>
+    {% if edit %}
+      {% include 'editor.html' %}
+    {% else %}
+      {% include 'manuscript.html' %}
     <section class="card">
       <h2>Export to Word</h2>
       <p>Rebuild the Word manuscript from the current Markdown chapters.</p>
@@ -54,6 +57,7 @@
         <button>Record submission</button>
       </form>
     </section>
+    {% endif %}
     {% else %}
     <p class="eyebrow">Your workspace</p>
     <h1>Manuscript library</h1>

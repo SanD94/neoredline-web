@@ -1,0 +1,13 @@
+<div aria-label="Manuscript chapters">
+  {% for path, rendered in chapters %}
+  <section class="card chapter" id="chapter-{{ loop.index }}">
+    <div class="chapter-bar">
+      <span class="eyebrow">Chapter {{ loop.index }}</span>
+      <a href="{{ url_for('library', project=project, edit=path.name) }}">Edit chapter<span class="sr-only"> {{ loop.index }}</span></a>
+    </div>
+    <div class="chapter-content">{{ rendered }}</div>
+  </section>
+  {% else %}
+  <p class="lede">No Markdown chapters found.</p>
+  {% endfor %}
+</div>

@@ -1,6 +1,6 @@
 # Neoredline Web
 
-Import Word manuscripts, download rebuilt documents, import collaborator reviews, and record journal submissions in a browser. The app runs the `neoredline` command and shares its per-user project registry. Edit Markdown and commit changes in the manuscript’s Git repository as you would with the CLI.
+Import Word manuscripts, read and edit chapters, download rebuilt documents, import collaborator reviews, and record journal submissions in a browser. The app runs the `neoredline` command and shares its per-user project registry. Open a manuscript to read its formatted chapters, then choose **Edit chapter** to add, change, or remove Markdown text. Saving updates the chapter files used by the next Word export. Commit your changes in the manuscript’s Git repository as you would with the CLI.
 
 ## Run from any directory
 

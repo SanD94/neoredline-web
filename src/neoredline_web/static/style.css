@@ -49,6 +49,21 @@ button:hover { background: #79162a; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .notice { border-left: 3px solid #367359; background: #e6f0e9; padding: .65rem .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .notice.error { border-color: var(--accent); background: #f5e2e5; }
+.export { gap: .9rem; }
+textarea { display: block; width: 100%; margin-top: .35rem; padding: .75rem; border: 1px solid #bdb1ac; border-radius: .25rem; color: var(--ink); font: 400 .93rem/1.55 ui-monospace, monospace; resize: vertical; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.chapter-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+.chapter-bar .eyebrow { margin: 0; }
+.chapter-bar a { font-size: .88rem; font-weight: 600; }
+.chapter-content { margin-top: 1.25rem; overflow-wrap: anywhere; font: 1.11rem/1.65 Georgia, serif; }
+.chapter-content h1 { font-size: 1.9rem; letter-spacing: -.02em; }
+.chapter-content h2 { font-size: 1.55rem; }
+.chapter-content p { margin: .7em 0; color: inherit; }
+.chapter-content img { max-width: 100%; height: auto; }
+.chapter-content figure { margin-inline: 0; }
+.chapter-content pre, .chapter-content table { display: block; max-width: 100%; overflow-x: auto; }
+.chapter-content th, .chapter-content td { padding: .25rem .5rem; border-bottom: 1px solid var(--line); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 43rem) {
   .frame { width: calc(100% - 2rem); }
   .workspace { display: block; }

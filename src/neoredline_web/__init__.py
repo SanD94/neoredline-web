@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
 from waitress import serve
 
+from .manuscript import chapters, render_chapter, revision
+
 
 class CommandError(Exception):
     pass
@@ -78,12 +80,50 @@ def create_app(projects_dir):
     def upload_too_large(_error):
         return render_template("error.html", message="Uploads are limited to 128 MiB per request."), 413
 
+    def editor(registered, project, chapter, source, version, conflict=False):
+        return render_template("library.html", projects=registered, project=project,
+                               edit=chapter, source=source, version=version, conflict=conflict)
+
     @app.get("/")
     def library():
         registered = projects()
         project = selected_project(registered)
+        paths = chapters(project) if project else []
+        if (name := request.args.get("edit")) is not None:
+            chapter = next((path for path in paths if path.name == name), None) or abort(404)
+            source = chapter.read_text(encoding="utf-8")
+            return editor(registered, project, chapter, source, revision(source))
+        rendered = [render_chapter(project, path, i) for i, path in enumerate(paths, 1)]
         return render_template("library.html", projects=registered, project=project, projects_dir=projects_dir,
+                               chapters=zip(paths, rendered),
                                has_export=project is not None and word_export(project).is_file())
+
+    @app.post("/projects/chapters/<name>")
+    def save_chapter(name):
+        registered = projects()
+        project = selected_project(registered) or abort(404)
+        paths = chapters(project)
+        chapter = next((path for path in paths if path.name == name), None) or abort(404)
+        source = request.form["source"].replace("\r\n", "\n").replace("\r", "\n")
+        version = request.form["version"]
+        if version != revision(chapter.read_text(encoding="utf-8")):
+            return editor(registered, project, chapter, source, version, conflict=True), 409
+        chapter.write_text(source, encoding="utf-8")
+        flash("Chapter saved.")
+        return redirect(url_for("library", project=project, _anchor=f"chapter-{paths.index(chapter) + 1}"), 303)
+
+    @app.get("/projects/media/<path:image>")
+    def manuscript_media(image):
+        project = selected_project(projects()) or abort(404)
+        media = project / "media"
+        path = (media / image).resolve()
+        if (not path.is_relative_to(project.resolve() / "media") or not path.is_file()
+                or path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp", ".tiff", ".avif"}):
+            abort(404)
+        response = send_file(path)
+        response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
 
     @app.post("/projects")
     def import_project():

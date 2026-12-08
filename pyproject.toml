@@ -3,7 +3,11 @@ name = "neoredline-web"
 version = "0.1.0"
 description = "Local web interface for the neoredline command"
 requires-python = ">=3.11"
-dependencies = ["flask>=3.1,<4", "waitress>=3.0.2,<4"]
+dependencies = [
+    "flask>=3.1,<4",
+    "nh3>=0.3,<1",
+    "waitress>=3.0.2,<4",
+]
 
 [project.scripts]
 neoredline-web = "neoredline_web:main"

@@ -1,0 +1,18 @@
+<section class="card">
+  <h2>Edit chapter</h2>
+  <p><code>{{ edit.name }}</code></p>
+  {% if conflict %}
+  <p class="notice error" role="alert">This chapter changed on disk. Your draft is below. Copy it before opening the latest chapter to merge your changes.</p>
+  <p><a href="{{ url_for('library', project=project, edit=edit.name) }}" target="_blank" rel="noopener">Open latest chapter in a new tab</a></p>
+  {% endif %}
+  <form action="{{ url_for('save_chapter', project=project, name=edit.name) }}" method="post">
+    <input type="hidden" name="token" value="{{ token }}">
+    <input type="hidden" name="version" value="{{ version }}">
+    <label>Chapter text (Markdown)<textarea name="source" rows="18">
+{{ source }}</textarea></label>
+    <div class="export">
+      <button{% if conflict %} disabled{% endif %}>Save chapter</button>
+      <a href="{{ url_for('library', project=project) }}">Cancel</a>
+    </div>
+  </form>
+</section>
