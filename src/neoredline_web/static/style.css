@@ -70,6 +70,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .comment-mark { color: inherit; background: #fff0bd; box-shadow: inset 0 -2px #d0a342; }
 .comment-mark:hover, .comment-mark:focus { background: #ffdf84; }
 .comment-preview { position: fixed; inset: auto; margin: 0; padding: .75rem .95rem; width: max-content; max-width: min(22rem, calc(100vw - 1rem)); max-height: min(18rem, 45vh); overflow: auto; border: 1px solid #e5c878; border-radius: .4rem; background: #fff9e9; box-shadow: 0 5px 18px #36240528; color: var(--ink); font-size: .89rem; overflow-wrap: anywhere; }
+.comment-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.comment-preview .resolve-comment { margin: 0; flex-shrink: 0; }
+.comment-preview .resolve-comment button { padding: .18rem .5rem; }
 .comment-preview p { margin: .2rem 0 .65rem; }
 .comment-preview p:last-child { margin-bottom: 0; }
 .comment-list { list-style: none; margin: 1rem 0; padding: 0; }
@@ -80,11 +83,16 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .clear-quote, .resolve-comment button { background: #f2e3e4; color: var(--accent); padding: .35rem .65rem; }
 .clear-quote:hover, .resolve-comment button:hover { background: #efced2; }
 .resolve-comment { margin-top: .55rem; }
-.comment-archive { margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.card .comment-notice { margin-top: .8rem; color: var(--ink); }
+.comment-archive { margin: 1rem 0; padding-top: .75rem; border-top: 1px solid var(--line); }
 .comment-archive summary { cursor: pointer; font-weight: 650; }
+#resolved-comment { padding-inline: .65rem; background: #e6f0e9; scroll-margin-top: .8rem; }
 #new-comment { border-top: 1px solid var(--line); padding-top: 1rem; gap: .65rem; }
 #new-comment h3 { margin: 0; font-family: Georgia, serif; }
 #selected-quote { overflow-wrap: anywhere; }
+@media (min-width: 60rem) {
+  .comment-lists { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.25rem; }
+}
 @media (max-width: 43rem) {
   .frame { width: calc(100% - 2rem); }
   .workspace { display: block; }

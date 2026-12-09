@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
 from waitress import serve
 
-from .comments import add_note, project_comments, read_state, resolve_comment
+from .comments import add_note, project_comments, resolve_comment
 from .manuscript import chapters, render_chapter, revision
 
 
@@ -95,11 +95,16 @@ def create_app(projects_dir):
             source = chapter.read_text(encoding="utf-8")
             return editor(registered, project, chapter, source, revision(source))
         rendered = [render_chapter(project, path, i) for i, path in enumerate(paths, 1)]
-        state = read_state(project) if project else None
+        comments, archive = project_comments(project) if project else ([], [])
+        resolved_key = request.args.get("resolved")
+        resolved = next((note for note in archive if note["key"] == resolved_key), None)
+        if resolved:
+            archive.remove(resolved)
+            archive.insert(0, resolved)
         return render_template("library.html", projects=registered, project=project, projects_dir=projects_dir,
                                chapters=zip(paths, rendered),
-                               comments=project_comments(project, state) if state else [],
-                               archive=state["archive"] if state else [], show_archive=request.args.get("archive") == "1",
+                               comments=comments, archive=archive, resolved=resolved,
+                               show_archive=resolved is not None or request.args.get("archive") == "1",
                                has_export=project is not None and word_export(project).is_file())
 
     @app.post("/projects/comments")
@@ -117,10 +122,10 @@ def create_app(projects_dir):
     @app.post("/projects/comments/resolve")
     def archive_comment():
         project = selected_project(projects()) or abort(404)
-        if not resolve_comment(project, request.form["comment_key"]):
+        key = request.form["comment_key"]
+        if not resolve_comment(project, key, neoredline):
             abort(404)
-        flash("Comment moved to the archive.")
-        return redirect(url_for("library", project=project, archive=1, _anchor="archive"), 303)
+        return redirect(url_for("library", project=project, resolved=key, _anchor="comments"), 303)
 
     @app.post("/projects/chapters/<name>")
     def save_chapter(name):

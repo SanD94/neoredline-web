@@ -30,9 +30,8 @@ def write_state(project, state):
             temporary.unlink(missing_ok=True)
 
 
-def project_comments(project, state):
+def imported_comments(project):
     sources = [project / ".neoredline-comments.json", *sorted((project / "reviews").glob("*/comments.json"))]
-    comments = []
     for source in sources:
         if not source.resolve().is_relative_to(project.resolve()):
             continue
@@ -40,9 +39,19 @@ def project_comments(project, state):
         for index, comment in enumerate(read_json(source, [])):
             word_id = comment.get("id")
             key = f"{source.relative_to(project)}:{word_id if word_id is not None else index}"
-            comments.append({**comment, "key": key, "source": label})
-    archived = {note["key"] for note in state["archive"]}
-    return [note for note in comments + state["notes"] if note["key"] not in archived]
+            yield source, {**comment, "key": key, "source": label}
+
+
+def project_comments(project):
+    state = read_state(project)
+    archive = state["archive"]
+    archived = {note["key"] for note in archive}
+    active = []
+    for _, note in imported_comments(project):
+        if note["key"] in archived:
+            continue
+        (archive if note.get("resolved") is True else active).append(note)
+    return active + state["notes"], archive
 
 
 def add_note(project, body, chapter, quote, before, after):
@@ -55,11 +64,21 @@ def add_note(project, body, chapter, quote, before, after):
     write_state(project, state)
 
 
-def resolve_comment(project, key):
+def resolve_comment(project, key, neoredline):
     state = read_state(project)
     if any(note["key"] == key for note in state["archive"]):
         return True
-    note = next((note for note in project_comments(project, state) if note["key"] == key), None)
+    for source, note in imported_comments(project):
+        if note["key"] == key:
+            if note.get("resolved") is True:
+                return True
+            if note.get("id") is not None:
+                review = (f"--review={source.parent.name}",) if source.name == "comments.json" else ()
+                neoredline("resolve", *review, "--", note["id"], cwd=project)
+                return True
+            break
+    else:
+        note = next((note for note in state["notes"] if note["key"] == key), None)
     if note is None:
         return False
     state["notes"] = [note for note in state["notes"] if note["key"] != key]

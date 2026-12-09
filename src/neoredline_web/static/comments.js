@@ -1,17 +1,27 @@
 const fold = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 const normalize = (text) => fold(text).replace(/\s+/g, " ").trim();
 const chapters = [...document.querySelectorAll(".chapter > .chapter-content")];
-const notes = [...document.querySelectorAll("#comments > .comment-list > .comment")];
+const notes = [...document.querySelectorAll(".active-comments > .comment")];
 const preview = document.querySelector("#comment-preview");
 let hideTimer;
+let previewMark;
 
 function showPreview(mark, matches) {
   clearTimeout(hideTimer);
-  preview.replaceChildren(...matches.flatMap(({ note }) => [
-    note.querySelector("strong").cloneNode(true), note.querySelector(".comment-body").cloneNode(true),
-  ]));
-  preview.showPopover();
-  const rect = mark.getBoundingClientRect();
+  if (previewMark === mark) return;
+  if (previewMark) hidePreview();
+  previewMark = mark;
+  preview.replaceChildren(...matches.flatMap(({ note }) => {
+    const heading = document.createElement("div");
+    heading.className = "comment-preview-heading";
+    heading.append(note.querySelector("strong").cloneNode(true), note.querySelector(".resolve-comment").cloneNode(true));
+    return [heading, note.querySelector(".comment-body").cloneNode(true)];
+  }));
+  preview.showPopover({ source: mark });
+  positionPreview(mark.getBoundingClientRect());
+}
+
+function positionPreview(rect) {
   const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - preview.offsetWidth - 8));
   const top = rect.bottom + preview.offsetHeight + 8 <= window.innerHeight
     ? rect.bottom + 4 : Math.max(8, rect.top - preview.offsetHeight - 4);
@@ -21,20 +31,36 @@ function showPreview(mark, matches) {
 
 function hidePreview() {
   clearTimeout(hideTimer);
+  previewMark = null;
   preview.hidePopover?.();
+}
+
+function previewHasFocus() {
+  return document.activeElement === previewMark || preview.contains(document.activeElement);
 }
 
 function queueHide() {
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(hidePreview, 160);
+  hideTimer = setTimeout(() => {
+    if (!previewHasFocus() && !preview.matches(":hover")) hidePreview();
+  }, 160);
 }
 
 preview.addEventListener("pointerenter", () => clearTimeout(hideTimer));
 preview.addEventListener("pointerleave", queueHide);
-window.addEventListener("scroll", hidePreview, { passive: true });
+preview.addEventListener("focusout", queueHide);
+window.addEventListener("scroll", () => {
+  if (!previewMark) return;
+  const rect = previewMark.getBoundingClientRect();
+  if (previewHasFocus() && rect.bottom > 0 && rect.top < window.innerHeight) positionPreview(rect);
+  else hidePreview();
+}, { passive: true });
 window.addEventListener("resize", hidePreview);
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") hidePreview();
+  if (event.key === "Escape" && previewMark) {
+    if (preview.contains(document.activeElement)) previewMark.focus({ preventScroll: true });
+    hidePreview();
+  }
 });
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest(".comment-mark, #comment-preview")) hidePreview();

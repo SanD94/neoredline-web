@@ -16,5 +16,5 @@
   {% endfor %}
 </div>
 {% include 'comments.html' %}
-<div class="comment-preview" id="comment-preview" popover="manual" aria-hidden="true"></div>
+<div class="comment-preview" id="comment-preview" popover="manual" role="group" aria-label="Comments on this passage"></div>
 <script src="{{ url_for('static', filename='comments.js') }}" defer></script>

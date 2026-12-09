@@ -6,24 +6,42 @@
 <section class="card" id="comments" aria-labelledby="comments-title">
   <h2 id="comments-title">Comments <span class="count">{{ comments|length }}</span></h2>
   <p>Hover over highlighted text to read its comments, or browse the list below.</p>
-  <ol class="comment-list">
-    {% for note in comments %}
-    <li class="comment" data-chapter="{{ note.chapter or '' }}" data-before="{{ note.before or '' }}" data-after="{{ note.after or '' }}">
-      {{ comment_text(note) }}
-      {% if note.text %}
-      <a class="comment-jump" hidden>Show in manuscript</a>
-      <small class="comment-unplaced" hidden>Passage not found or ambiguous.</small>
-      {% endif %}
-      <form class="resolve-comment" action="{{ url_for('archive_comment', project=project) }}" method="post">
-        <input type="hidden" name="token" value="{{ token }}">
-        <input type="hidden" name="comment_key" value="{{ note.key }}">
-        <button>Resolve</button>
-      </form>
-    </li>
-    {% else %}
-    <li class="muted">No comments yet.</li>
-    {% endfor %}
-  </ol>
+  {% if resolved %}
+  <p class="notice comment-notice" role="status">Comment moved to the <a href="#resolved-comment">resolved archive</a>.</p>
+  {% endif %}
+  <div class="comment-lists">
+    <ol class="comment-list active-comments">
+      {% for note in comments %}
+      <li class="comment" data-chapter="{{ note.chapter or '' }}" data-before="{{ note.before or '' }}" data-after="{{ note.after or '' }}">
+        {{ comment_text(note) }}
+        {% if note.text %}
+        <a class="comment-jump" hidden>Show in manuscript</a>
+        <small class="comment-unplaced" hidden>Passage not found or ambiguous.</small>
+        {% endif %}
+        <form class="resolve-comment" action="{{ url_for('archive_comment', project=project) }}" method="post">
+          <input type="hidden" name="token" value="{{ token }}">
+          <input type="hidden" name="comment_key" value="{{ note.key }}">
+          <button>Resolve</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="muted">No active comments.</li>
+      {% endfor %}
+    </ol>
+    <details class="comment-archive" id="archive"{% if show_archive %} open{% endif %}>
+      <summary>Resolved archive <span class="count">{{ archive|length }}</span></summary>
+      <ol class="comment-list">
+        {% for note in archive %}
+        <li class="comment"{% if note == resolved %} id="resolved-comment"{% endif %}>
+          {{ comment_text(note) }}
+          <small>Resolved{% if note.resolved_at %} <time datetime="{{ note.resolved_at }}">{{ note.resolved_at[:10] }}</time>{% endif %}</small>
+        </li>
+        {% else %}
+        <li class="muted">No resolved comments yet.</li>
+        {% endfor %}
+      </ol>
+    </details>
+  </div>
   <form id="new-comment" action="{{ url_for('create_comment', project=project) }}" method="post">
     <h3>Add a comment</h3>
     <input type="hidden" name="token" value="{{ token }}">
@@ -37,17 +55,4 @@
     <label>Comment<textarea name="comment" rows="3" required></textarea></label>
     <button>Add comment</button>
   </form>
-  <details class="comment-archive" id="archive"{% if show_archive %} open{% endif %}>
-    <summary>Resolved archive <span class="count">{{ archive|length }}</span></summary>
-    <ol class="comment-list">
-      {% for note in archive %}
-      <li class="comment">
-        {{ comment_text(note) }}
-        <small>Resolved <time datetime="{{ note.resolved_at }}">{{ note.resolved_at[:10] }}</time></small>
-      </li>
-      {% else %}
-      <li class="muted">No resolved comments yet.</li>
-      {% endfor %}
-    </ol>
-  </details>
 </section>
